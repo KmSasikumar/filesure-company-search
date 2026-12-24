@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Company Search — Indian Companies by Name or CIN</title>
+<meta name="description" content="Search 22 real Indian companies by name or CIN. View status, incorporation date, company type, ROC, registered address and directors. No sign-in.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <p class="brand">Company<span>Search</span></p>
+    <p class="tag">Indian company profiles — no sign-in, works offline from a file</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" aria-labelledby="h1">
+    <h1 id="h1">Search a company by name or CIN</h1>
+    <p class="sub">Try <button type="button" class="chip" data-q="swiggy">Swiggy</button>
+      <button type="button" class="chip" data-q="L17110MH1973PLC019786">a full CIN</button>
+      <button type="button" class="chip" data-q="bengaluru">Bengaluru</button>
+      <button type="button" class="chip" data-q="pharma">pharma</button></p>
+
+    <label class="search-label" for="q">Company name or CIN</label>
+    <div class="search-row">
+      <input id="q" type="search" autocomplete="off" spellcheck="false"
+             placeholder="e.g. Infosys or L85110KA1981PLC013115"
+             aria-describedby="hint count">
+      <button id="clear" type="button" hidden>Clear</button>
+    </div>
+    <p id="hint" class="hint">Keyboard: press <kbd>/</kbd> to jump to search, <kbd>↑</kbd><kbd>↓</kbd> to move through results, <kbd>Enter</kbd> to open a profile, <kbd>Esc</kbd> to close it.</p>
+
+    <div class="filters">
+      <label>State
+        <select id="f-state"><option value="">All states</option></select>
+      </label>
+      <label>Type
+        <select id="f-type"><option value="">All types</option></select>
+      </label>
+      <label>Sort
+        <select id="f-sort">
+          <option value="name">Name A–Z</option>
+          <option value="newest">Newest first</option>
+          <option value="oldest">Oldest first</option>
+        </select>
+      </label>
+      <label class="check"><input type="checkbox" id="f-watch"> Watchlist only</label>
+    </div>
+    <p id="count" class="count" role="status" aria-live="polite"></p>
+  </section>
+
+  <section aria-label="Search results">
+    <ul id="results" class="grid"></ul>
+    <p id="empty" class="empty" hidden>No company matches that search. Check the spelling, or try part of the CIN — for example the state code in the middle, like <strong>KA</strong> for Karnataka.</p>
+  </section>
+
+  <section class="source" aria-labelledby="source-h">
+    <h2 id="source-h">Where this data comes from</h2>
+    <p>Profiles for 22 real Indian companies, verified on 24 December 2026 from public MCA-derived sources — FileSure, TheCompanyCheck, Tracxn and company filings / annual reports. Directors listed are two or three named directors from public board listings, not the full board. This is a small hand-checked sample for demonstration, not a live MCA feed, so always confirm on the MCA portal before acting on it.</p>
+  </section>
+</main>
+
+<footer class="wrap foot">
+  <p>Built with plain HTML, CSS and JavaScript. No sign-in, no tracking, no server — double-click <code>index.html</code> and it works.</p>
+</footer>
+
+<div id="overlay" hidden>
+  <div class="dialog" role="dialog" aria-modal="true" aria-labelledby="d-name">
+    <button id="d-close" type="button" aria-label="Close profile">✕</button>
+    <div id="d-body"></div>
+  </div>
+</div>
+
+<script src="data.js"></script>
+<script src="script.js"></script>
+</body>
+</html>
