@@ -65,6 +65,7 @@
     empty.hidden = list.length > 0;
     results.innerHTML = list.map(function (c) {
       return '<li><button type="button" class="card" data-cin="' + esc(c.cin) + '" aria-label="Open profile of ' + esc(c.name) + '">'
+        + '<span class="avatar" aria-hidden="true">' + esc(c.name.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase()) + '</span>'
         + '<span class="star' + (watch[c.cin] ? " on" : "") + '" aria-hidden="true">' + (watch[c.cin] ? "★" : "☆") + "</span>"
         + "<h3>" + esc(c.name) + "</h3>"
         + '<span class="cin">' + esc(c.cin) + "</span>"
@@ -88,7 +89,8 @@
     if (!c) return;
     lastFocus = document.activeElement;
     dBody.innerHTML =
-      '<h2 id="d-name">' + esc(c.name) + "</h2>"
+      '<span class="avatar" aria-hidden="true">'+esc(c.name.replace(/[^A-Za-z ]/g,'').split(' ').filter(Boolean).slice(0,2).map(function(w){return w[0]}).join('').toUpperCase())+'</span>'
+      + '<h2 id="d-name">' + esc(c.name) + "</h2>"
       + '<p class="cin">' + esc(c.cin) + "</p>"
       + '<span class="badge">' + esc(c.status) + "</span>"
       + "<dl>"
