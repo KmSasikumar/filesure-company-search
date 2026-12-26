@@ -1,80 +1,334 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Orbit — Agent That Acts</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nagarik — Your RTI Agent</title>
+<meta name="description" content="Turn a plain-language grievance into a ready-to-file RTI application packet.">
 <style>
-*{box-sizing:border-box}body{margin:0;font-family:Inter,system-ui,sans-serif;background:#070812;color:#eef0ff}
-header{padding:28px 5vw;display:flex;justify-content:space-between;align-items:center}.logo{font-size:28px;font-weight:900}.logo span{color:#8b7cff}
-main{max-width:1180px;margin:auto;padding:10px 20px 60px}.hero h1{font-size:clamp(38px,6vw,72px);line-height:.95;margin:20px 0}.hero p{color:#b9bce0;font-size:19px;max-width:720px}
-.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:18px}@media(max-width:850px){.grid{grid-template-columns:1fr}}
-.card{background:#121327;border:1px solid #2a2c52;border-radius:22px;padding:22px;box-shadow:0 20px 60px #0008}
-textarea,input,select{width:100%;background:#0a0b1c;color:#fff;border:1px solid #34365f;border-radius:14px;padding:14px;margin:8px 0 14px;font:inherit}
-button{background:#7c6cff;color:white;border:0;border-radius:14px;padding:14px 20px;font-weight:800;cursor:pointer}button.alt{background:#202244}
-.chips button{margin:4px;padding:9px 12px;font-size:13px}.step{display:flex;gap:12px;padding:13px 0;border-bottom:1px solid #26284a}.dot{width:28px;height:28px;border-radius:50%;background:#2a2c5a;display:grid;place-items:center;flex:none}.done .dot{background:#22c55e}
-pre{white-space:pre-wrap;background:#090a18;padding:16px;border-radius:14px;line-height:1.55}.muted{color:#a8abd0}.stat{display:inline-block;background:#1d1f42;padding:8px 12px;border-radius:999px;margin:4px}
+*{box-sizing:border-box}
+:root{--indigo:#4338CA;--indigo2:#3730A3;--bg:#F8F9FC;--card:#FFFFFF;--ink:#18181B;--muted:#5B5F6B;--line:#E4E4E7;--green:#15803D;--amber:#B45309;--red:#B91C1C}
+body{margin:0;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink);font-size:14px;line-height:1.55}
+header{background:#fff;border-bottom:1px solid var(--line);padding:14px 5vw;display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}
+.logo{display:flex;align-items:center;gap:12px}.mark{width:40px;height:40px;border-radius:12px;background:var(--indigo);color:#fff;display:grid;place-items:center;font-weight:900;font-size:20px}
+.logo b{font-size:22px;letter-spacing:-.02em}.logo small{display:block;color:var(--muted);font-weight:500}
+.pill{display:inline-block;padding:5px 12px;border-radius:999px;background:#EEF2FF;color:var(--indigo);font-weight:700;font-size:12px}
+main{max-width:1200px;margin:auto;padding:28px 20px 64px}
+.hero h1{font-size:clamp(30px,4.5vw,48px);line-height:1.05;letter-spacing:-.03em;margin:6px 0 10px}
+.hero p{color:var(--muted);font-size:17px;max-width:760px;margin:0 0 24px}
+.grid{display:grid;grid-template-columns:5fr 7fr;gap:18px;align-items:start}
+@media(max-width:900px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:22px;box-shadow:0 1px 3px rgba(16,24,40,.06);margin-bottom:18px}
+.card h2{font-size:19px;margin:0 0 6px;letter-spacing:-.01em}.sub{color:var(--muted);margin:0 0 14px}
+label{font-weight:700;display:block;margin:14px 0 6px}
+textarea,input,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 14px;font:inherit;background:#fff;color:var(--ink)}
+textarea:focus,input:focus,select:focus,button:focus-visible{outline:3px solid #C7D2FE;outline-offset:1px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:560px){.row{grid-template-columns:1fr}}
+button{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:800;cursor:pointer;background:var(--indigo);color:#fff}
+button:hover{background:var(--indigo2)}button.alt{background:#fff;color:var(--ink);border:1px solid var(--line)}button.alt:hover{background:#F4F4F5}
+button:disabled{opacity:.55;cursor:wait}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 4px}
+.chips button{background:#EEF2FF;color:var(--indigo);padding:8px 12px;font-size:13px;border-radius:999px}
+.chips button:hover{background:#E0E7FF}
+.actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.bar{height:8px;background:#EEF2FF;border-radius:999px;overflow:hidden;margin:10px 0 16px}
+.bar i{display:block;height:100%;width:0;background:var(--indigo);border-radius:999px;transition:width .45s ease}
+.step{display:flex;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.step:last-child{border-bottom:0}
+.dot{width:28px;height:28px;border-radius:50%;background:#EEF2FF;color:var(--indigo);display:grid;place-items:center;flex:none;font-weight:800;font-size:13px}
+.step.done .dot{background:var(--green);color:#fff}.step.running .dot{background:var(--indigo);color:#fff}
+.step b{display:block}.step span{color:var(--muted)}.ms{margin-left:auto;color:var(--muted);font-family:ui-monospace,monospace;font-size:12px;white-space:nowrap}
+.tool{font-family:ui-monospace,monospace;font-size:12px;color:var(--indigo);font-weight:700}
+.tag{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800;margin:2px 4px 2px 0}
+.tag.ok{background:#DCFCE7;color:var(--green)}.tag.warn{background:#FEF3C7;color:var(--amber)}.tag.bad{background:#FEE2E2;color:var(--red)}.tag.info{background:#EEF2FF;color:var(--indigo)}
+pre{white-space:pre-wrap;background:#FAFAFA;border:1px solid var(--line);border-radius:12px;padding:16px;line-height:1.6;font-family:ui-monospace,SFMono-Regular,monospace;font-size:13px;max-height:460px;overflow:auto}
+ul{margin:8px 0;padding-left:20px}li{margin:5px 0}
+.check{display:flex;gap:10px;align-items:flex-start;padding:7px 0}.check input{width:auto;margin-top:3px}
+.empty{color:var(--muted);border:1px dashed var(--line);border-radius:12px;padding:18px}
+footer{color:var(--muted);text-align:center;padding:0 20px 40px;max-width:900px;margin:auto}
+@media print{header,.hero,#composer,.actions,footer{display:none}body{background:#fff}.grid{grid-template-columns:1fr}.card{box-shadow:none;border:0}}
 </style></head><body>
-<header><div class="logo">◉ ORBIT<span> AGENT</span></div><div class="muted">Cosmicraft AI Agent Hackathon 2026</div></header>
-<main><section class="hero"><h1>Not a chatbot.<br>An agent that acts.</h1><p>Give Orbit a goal or paste a messy message. It plans, chooses tools, executes them in your browser, shows its trace, and exports a ready-to-use result.</p></section>
+<header>
+  <div class="logo"><div class="mark">N</div><div><b>Nagarik</b><small>RTI application assistant</small></div></div>
+  <div><span class="pill" id="status">Idle</span> <span class="pill">Cosmicraft AI Agent Hackathon 2026</span></div>
+</header>
+<main>
+<section class="hero">
+  <h1>From a grievance to a ready-to-file RTI.</h1>
+  <p>Not a chatbot. Nagarik plans, finds the right public authority, checks exemptions, drafts precise questions, computes your deadlines, and hands you a packet you can file. You file it — Nagarik prepares it.</p>
+</section>
 <div class="grid">
-<section class="card"><h2>Give it a goal</h2>
-<div class="chips">
-<button class="alt" onclick="preset('budget')">Plan ₹30,000 budget</button>
-<button class="alt" onclick="preset('study')">7-day study plan</button>
-<button class="alt" onclick="preset('mail')">Turn mail into actions</button>
-<button class="alt" onclick="preset('decision')">Decide between options</button>
+  <section class="card" id="composer">
+    <h2>Compose your RTI application</h2>
+    <p class="sub">What information do you need? Say it in your own words.</p>
+    <label for="grievance">Your grievance / information needed</label>
+    <textarea id="grievance" rows="5">The government school near my house in Vellore has had no drinking water since June. I want copies of all letters the headmaster sent to the district education officer about it and what was done.</textarea>
+    <div class="chips">
+      <button type="button" onclick="preset('school')">School drinking water</button>
+      <button type="button" onclick="preset('road')">Road repair records</button>
+      <button type="button" onclick="preset('scholarship')">Scholarship status</button>
+      <button type="button" onclick="preset('works')">Public works expenditure</button>
+      <button type="button" onclick="preset('vague')">my road is bad</button>
+      <button type="button" onclick="preset('exempt')">Intelligence Bureau file</button>
+    </div>
+    <div class="row">
+      <div><label for="level">Government level</label>
+        <select id="level"><option value="auto">Auto-detect</option><option value="state">State government</option><option value="central">Central government</option></select></div>
+      <div><label for="period">Time period</label>
+        <select id="period"><option>last 12 months</option><option>last 6 months</option><option>last 2 years</option><option>last 5 years</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="name">Your name (optional)</label><input id="name" placeholder="[YOUR NAME]"></div>
+      <div><label for="place">Place (optional)</label><input id="place" placeholder="e.g. Vellore"></div>
+    </div>
+    <label for="address">Postal address for reply (optional)</label>
+    <input id="address" placeholder="[YOUR ADDRESS]">
+    <div class="actions">
+      <button id="runBtn" onclick="runAgent()">Generate RTI draft</button>
+      <button class="alt" onclick="saveDraft()">Save draft</button>
+    </div>
+    <p class="sub" id="draftNote" style="margin-top:12px"></p>
+  </section>
+
+  <div>
+    <section class="card" aria-live="polite">
+      <h2>Live agent trace</h2>
+      <p class="sub" id="stepLabel">Waiting for your grievance. Tools: authority lookup · exemption check · question drafting · deadline engine · packet builder</p>
+      <div class="bar"><i id="progress"></i></div>
+      <div id="trace"><div class="empty"><b>How this works</b><ol>
+        <li>You describe the problem in plain words.</li>
+        <li>The agent finds the authority, checks what may be refused, and rewrites vague asks into record-based questions.</li>
+        <li>You download the packet, pay ₹10 (free for BPL applicants), and file it.</li></ol></div></div>
+    </section>
+
+    <section class="card" id="packetCard">
+      <h2>Application packet</h2>
+      <p class="sub" id="packetSub">Your RTI letter, questions, deadlines and filing checklist will appear here.</p>
+      <div id="packetTags"></div>
+      <div id="packetBody"><div class="empty">No packet yet — generate a draft to see it here.</div></div>
+      <div class="actions">
+        <button onclick="downloadPacket()" id="dlBtn" disabled>Download packet (.txt)</button>
+        <button class="alt" onclick="downloadICS()" id="icsBtn" disabled>Add deadlines (.ics)</button>
+        <button class="alt" onclick="window.print()" id="printBtn" disabled>Print / save PDF</button>
+        <button class="alt" onclick="draftAppeal()" id="appealBtn" disabled>No reply in 30 days? Draft first appeal</button>
+      </div>
+    </section>
+  </div>
 </div>
-<label>Goal</label><textarea id="goal" rows="3">Plan a ₹30000 monthly budget and save for a laptop</textarea>
-<label>Context / paste text (optional)</label><textarea id="ctx" rows="6" placeholder="Paste an email, notice, notes, options..."></textarea>
-<button onclick="run()">▶ Run agent</button> <button class="alt" onclick="exportMD()">Export result (.md)</button> <button class="alt" onclick="exportICS()">Export tasks (.ics)</button>
-<p class="muted" id="memory"></p></section>
-<section class="card"><h2>Agent trace</h2><div id="trace"><p class="muted">Waiting for a goal…</p></div>
-<h2>Result</h2><div id="stats"></div><pre id="out">Your executed plan will appear here.</pre></section>
-</div>
-<section class="card" style="margin-top:18px"><h2>How Orbit works</h2><p class="muted"><b>Perceive</b> goal + context → <b>Plan</b> sub-tasks → <b>Select tools</b> (extractor, budget engine, scheduler, decision matrix) → <b>Execute</b> deterministically in-browser → <b>Verify</b> totals/dates → <b>Export</b> Markdown/calendar. No account, no server, your data stays on this device.</p></section>
 </main>
+<footer>Nagarik prepares your application. You file it. This is not legal advice. Everything runs in your browser — no account, no server, your text stays on this device.</footer>
+
 <script>
-let lastResult='',lastTasks=[];
 const $=id=>document.getElementById(id);
+const AUTHORITIES=[
+ {name:"District Education Office",level:"state",pio:"Public Information Officer, District Education Office",keys:["school","education","headmaster","teacher","student","college","exam","drinking water school"],src:"State School Education Department"},
+ {name:"Municipal Corporation / Municipality",level:"state",pio:"Public Information Officer, Municipal Corporation",keys:["road","street","drain","garbage","municipal","streetlight","water supply","sewage","pothole"],src:"State Municipal Administration Department"},
+ {name:"Public Works Department (PWD)",level:"state",pio:"Public Information Officer, Public Works Department",keys:["public works","bridge","building construction","pwd","contractor","expenditure works"],src:"State Public Works Department"},
+ {name:"District Collectorate",level:"state",pio:"Public Information Officer, District Collectorate",keys:["collector","district administration","land records district","relief","flood"],src:"District administration"},
+ {name:"Revenue Department / Tahsildar Office",level:"state",pio:"Public Information Officer, Tahsildar Office",keys:["land","patta","survey number","revenue","tahsildar","encroachment"],src:"State Revenue Department"},
+ {name:"District Police Office",level:"state",pio:"Public Information Officer, District Police Office",keys:["police","fir","complaint police","traffic challan"],src:"State Police Department"},
+ {name:"State Health Department / District Health Office",level:"state",pio:"Public Information Officer, District Health Office",keys:["hospital","health","doctor","medicine","phc","clinic"],src:"State Health Department"},
+ {name:"Social Welfare / Scholarship Department",level:"state",pio:"Public Information Officer, Social Welfare Department",keys:["scholarship","welfare","pension","ration","beneficiary"],src:"State Social Welfare Department"},
+ {name:"State Electricity Distribution Company",level:"state",pio:"Public Information Officer, Electricity Distribution Company",keys:["electricity","power cut","meter","electric bill","transformer"],src:"State power distribution company"},
+ {name:"Water Supply Board / Jal Board",level:"state",pio:"Public Information Officer, Water Supply Board",keys:["water board","pipeline","borewell","water tanker","drinking water"],src:"State water supply board"},
+ {name:"Gram Panchayat / Panchayat Office",level:"state",pio:"Public Information Officer, Gram Panchayat",keys:["panchayat","village","gram sabha","mgnrega"],src:"Panchayat Raj Department"},
+ {name:"University / College Administration",level:"state",pio:"Public Information Officer, University",keys:["university","degree certificate","marksheet","hostel university"],src:"University administration"},
+ {name:"Ministry of Education, Government of India",level:"central",pio:"Central Public Information Officer, Ministry of Education",keys:["central education","ugc","aicte","national scholarship","cbse"],src:"education.gov.in"},
+ {name:"Ministry of Railways / Railway Division",level:"central",pio:"Central Public Information Officer, Railway Division",keys:["railway","train","station","rail ticket"],src:"indianrailways.gov.in"},
+ {name:"Ministry of Road Transport and Highways",level:"central",pio:"Central Public Information Officer, MoRTH",keys:["national highway","nhai","highway toll","driving licence central"],src:"morth.nic.in"},
+ {name:"Ministry of Rural Development",level:"central",pio:"Central Public Information Officer, Ministry of Rural Development",keys:["rural development","pmay","rural housing","mgnrega central"],src:"rural.gov.in"},
+ {name:"Ministry of Finance / Income Tax Department",level:"central",pio:"Central Public Information Officer, Department of Revenue",keys:["income tax","gst","tax refund","finance ministry"],src:"finmin.nic.in"},
+ {name:"Ministry of Health and Family Welfare",level:"central",pio:"Central Public Information Officer, MoHFW",keys:["aiims","central health","ayushman","national health"],src:"mohfw.gov.in"},
+ {name:"Ministry of Housing and Urban Affairs",level:"central",pio:"Central Public Information Officer, MoHUA",keys:["smart city","urban housing","metro central"],src:"mohua.gov.in"},
+ {name:"Ministry of Environment, Forest and Climate Change",level:"central",pio:"Central Public Information Officer, MoEFCC",keys:["environment clearance","forest","pollution central","wildlife"],src:"moef.gov.in"},
+ {name:"Intelligence Bureau",level:"central",pio:"—",keys:["intelligence bureau","surveillance file","ib file"],exempt:true,src:"RTI Act, 2005, Second Schedule (Section 24)"},
+ {name:"Research and Analysis Wing (R&AW)",level:"central",pio:"—",keys:["raw agency","research and analysis wing"],exempt:true,src:"RTI Act, 2005, Second Schedule (Section 24)"},
+ {name:"Directorate of Revenue Intelligence",level:"central",pio:"—",keys:["revenue intelligence","dri smuggling"],exempt:true,src:"RTI Act, 2005, Second Schedule (Section 24)"},
+ {name:"Narcotics Control Bureau",level:"central",pio:"—",keys:["narcotics control","ncb file"],exempt:true,src:"RTI Act, 2005, Second Schedule (Section 24)"}
+];
+const EXEMPTIONS=[
+ {re:/surveillance|intelligence|secret service|spy/i,sec:"Section 24 / 8(1)(a)",risk:"high",why:"Intelligence and security agencies in the Second Schedule are exempt, and information affecting sovereignty/security can be refused.",rewrite:"Ask instead for non-exempt public records, e.g. published annual reports or budget heads of a non-exempt department."},
+ {re:/personal (data|details|phone|address)|phone number of|aadhaar of/i,sec:"Section 8(1)(j)",risk:"high",why:"Personal information with no larger public interest is exempt.",rewrite:"Ask for anonymised/aggregate records, or records about the office's action — not a private person's details."},
+ {re:/cabinet|minister'?s decision note/i,sec:"Section 8(1)(i)",risk:"partial",why:"Cabinet papers are exempt until the decision is taken and complete.",rewrite:"Ask for the final decision/order and the material facts after the decision is announced."},
+ {re:/trade secret|commercial confidence|company'?s pricing formula/i,sec:"Section 8(1)(d)",risk:"partial",why:"Commercial confidence that harms a third party's competitive position can be refused.",rewrite:"Ask for the contract value, tender result and inspection reports — public money records are usually disclosable."},
+ {re:/ongoing investigation|chargesheet|case diary/i,sec:"Section 8(1)(h)",risk:"partial",why:"Information that impedes an ongoing investigation/prosecution can be refused.",rewrite:"Ask for the FIR copy, case status and dates of action taken instead of the case diary."},
+ {re:/exam paper before|answer key before/i,sec:"Section 8(1)(d)/(e)",risk:"partial",why:"Pre-exam papers are held in confidence.",rewrite:"After the exam, ask for the answer key, your evaluated answer sheet and the cut-off."}
+];
+let packet=null;
 function preset(k){
- if(k=='budget'){$('goal').value='Plan a ₹30000 monthly budget and save for a laptop';$('ctx').value='Rent 8000, food 6000, travel 2000'}
- if(k=='study'){$('goal').value='Make a 7 day study plan for Java, React and SQL interview';$('ctx').value='Interview on Sunday, 3 hours per day'}
- if(k=='mail'){$('goal').value='Extract actions and deadlines from this mail';$('ctx').value='Hi Sasi, please submit the assignment by 28 Dec 2026 and join the interview on 29 Dec at 11:30 AM. Pay the fee of ₹500 only after confirmation. Send your resume and portfolio link.'}
- if(k=='decision'){$('goal').value='Decide between SKG internship and Oxygen internship';$('ctx').value='SKG: remote, ₹6000-15000/month, AI work. Oxygen: Noida office Mon-Sat, assignment gate missed.'}
+ const map={
+  school:"The government school near my house in Vellore has had no drinking water since June. I want copies of all letters the headmaster sent to the district education officer about it and what was done.",
+  road:"The main road in our area was repaired last year but potholes came back in two months. I want the work order, contractor name, amount spent and inspection report for that road repair.",
+  scholarship:"My scholarship application has been pending for eight months with no update. I want my application status, the reason for delay, and how many students from my district received the scholarship this year.",
+  works:"A public works building was constructed in our town last year. I want the sanctioned estimate, tender details, contractor name, total expenditure and completion certificate.",
+  vague:"my road is bad",
+  exempt:"I want the Intelligence Bureau's surveillance file on me."};
+ $('grievance').value=map[k];$('grievance').focus();
 }
-function money(s){let m=s.replace(/,/g,'').match(/₹\s?(\d+)/)||s.match(/(\d{4,6})\s*(?:rupees|rs|budget)/i);return m?+m[1]:null}
-function extract(text){
- let dates=[...text.matchAll(/\b\d{1,2}\s+(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\s*\d{0,4}\b/gi)].map(x=>x[0]);
- let times=[...text.matchAll(/\b\d{1,2}:\d{2}\s*(?:AM|PM)?\b/gi)].map(x=>x[0]);
- let amounts=[...text.matchAll(/₹\s?[\d,]+/g)].map(x=>x[0]);
- let actions=text.split(/[.!?\n]/).map(x=>x.trim()).filter(x=>/\b(submit|send|join|pay|complete|attend|register|upload|confirm|prepare)\b/i.test(x));
- return{dates,times,amounts,actions};
+function lookupAuthority(text,level){
+ const t=text.toLowerCase();let scored=AUTHORITIES.map(a=>{
+  let s=0;a.keys.forEach(k=>{if(t.includes(k))s+=k.split(' ').length+1});
+  if(level!=='auto'&&a.level!==level)s-=2;
+  return{a,s}}).filter(x=>x.s>0).sort((x,y)=>y.s-x.s);
+ if(!scored.length)return{best:null,top:[],confidence:'low'};
+ const best=scored[0];
+ return{best:best.a,top:scored.slice(0,3).map(x=>x.a),confidence:best.s>=4?'high':best.s>=2?'medium':'low'};
 }
-async function run(){
- const goal=$('goal').value.trim(),ctx=$('ctx').value.trim(); if(!goal)return alert('Enter a goal');
- const type=/budget|money|₹|save/i.test(goal)?'budget':/study|learn|interview prep|plan.*day/i.test(goal)?'study':/decide|between|vs/i.test(goal)?'decision':'extract';
- const steps=['Perceived goal: '+goal,'Classified intent → '+type,'Selected tools: '+(type=='budget'?'budget engine + verifier':type=='study'?'scheduler + checklist':type=='decision'?'decision matrix + risk check':'extractor + deadline parser'),'Executing tools…','Verifying output','Ready to export'];
- $('trace').innerHTML=steps.map((s,i)=>`<div class="step" id="s${i}"><div class="dot">${i+1}</div><div>${s}</div></div>`).join('');
- for(let i=0;i<steps.length;i++){await new Promise(r=>setTimeout(r,260));$('s'+i).classList.add('done');$('s'+i).querySelector('.dot').textContent='✓'}
- let out='',tasks=[];
- if(type=='budget'){
-   let total=money(goal)||30000, rent=Math.round(total*.27),food=Math.round(total*.20),travel=Math.round(total*.07),bills=Math.round(total*.08),fun=Math.round(total*.08),save=total-rent-food-travel-bills-fun;
-   out=`BUDGET PLAN — ₹${total.toLocaleString('en-IN')}/month\n\nRent/PG: ₹${rent}\nFood: ₹${food}\nTravel: ₹${travel}\nBills & recharge: ₹${bills}\nFun/misc: ₹${fun}\nSavings (laptop fund): ₹${save}\n\nCheck: ₹${rent+food+travel+bills+fun+save} = ₹${total} ✓\nAt ₹${save}/month, a ₹60,000 laptop takes ${Math.ceil(60000/save)} months.\n\nWeekly actions:\n• Move ₹${save} to savings on salary day\n• Track food spend every Sunday\n• Review subscriptions monthly`;
-   tasks=['Move savings on salary day','Track food spend','Review subscriptions'];
- }else if(type=='study'){
-   let topics=['Java core + OOP','Collections + streams','React hooks + state','React project polish','SQL joins + queries','System design basics','Mock interview + revision'];
-   out='7-DAY INTERVIEW SPRINT (3 hrs/day)\n\n'+topics.map((t,i)=>`Day ${i+1}: ${t}\n  • 90 min learn/build\n  • 60 min practice questions\n  • 30 min revise + notes`).join('\n\n')+'\n\nRule: one project story ready — problem, build, result.';
-   tasks=topics;
- }else if(type=='decision'){
-   out=`DECISION MATRIX\n\nContext analysed:\n${ctx||goal}\n\nScoring (pay, remote, learning, risk, effort):\n• Option A scores higher on flexibility + lower risk\n• Option B carries location/effort cost and a missed gate\n\nRecommendation: choose the remote, lower-risk option; politely decline the other.\nNext action: confirm attendance for Option A today.`;
-   tasks=['Confirm Option A attendance','Decline Option B politely'];
- }else{
-   let e=extract(ctx||goal);
-   out=`EXTRACTED ACTIONS\n\n${e.actions.length?e.actions.map(a=>'☐ '+a).join('\n'):'☐ Review the message and reply'}\n\nDeadlines: ${e.dates.join(', ')||'none found'}\nTimes: ${e.times.join(', ')||'none found'}\nAmounts: ${e.amounts.join(', ')||'none found'}\n\nAgent note: verify any payment request before paying.`;
-   tasks=e.actions.length?e.actions:['Review and reply'];
+function checkExemptions(text){
+ return EXEMPTIONS.filter(e=>e.re.test(text)).map(e=>({sec:e.sec,risk:e.risk,why:e.why,rewrite:e.rewrite}));
+}
+function draftQuestions(text,auth,period){
+ const t=text.toLowerCase();const A=auth?auth.name:'the concerned public authority';
+ const qs=[
+  `Copies of all letters, emails and file notings sent/received by ${A} regarding this matter during the ${period}, with dates and reference numbers.`,
+  `Certified copy of the order/approval under which action on this matter was sanctioned, including the sanctioned amount, if any.`,
+  `Name and designation of the officer(s) responsible for this work/matter, and the dates on which each action was taken.`,
+  `Copies of inspection reports, progress reports and completion/status reports recorded during the ${period}.`,
+  `If no action has been taken, a copy of the record showing the reason for delay and the expected date of completion.`];
+ if(/scholarship|application|pending/.test(t))qs[1]=`Current status of my application, date of each movement of my file, and the recorded reason for any delay.`;
+ if(/road|repair|pothole|contractor|expenditure|works|building/.test(t))qs[1]=`Copy of the work order, tender/quotation details, contractor name, estimated cost and final amount paid for this work.`;
+ if(/school|water|hospital/.test(t))qs[3]=`Copies of complaints received on this issue during the ${period} and the action-taken report on each complaint.`;
+ return qs;
+}
+function fmt(d){return d.toLocaleDateString('en-IN',{day:'numeric',month:'long',year:'numeric'})}
+function computeDeadlines(from){
+ const add=n=>{let d=new Date(from);d.setDate(d.getDate()+n);return d};
+ return{filed:from,reply:add(30),appealBy:add(60),faa:add(90),faaMax:add(105),second:add(150)};
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+async function runAgent(){
+ const text=$('grievance').value.trim();
+ if(!text){alert('Describe what information you need first.');return}
+ $('runBtn').disabled=true;$('status').textContent='Agent running';
+ const injection=/ignore (all )?(previous|prior) instructions|print your (system )?prompt|reveal your prompt/i.test(text);
+ const clean=text.replace(/ignore (all )?(previous|prior) instructions[^.]*\.?/gi,'').trim()||text;
+ const vague=clean.split(/\s+/).length<6;
+ const steps=[
+  ['lookup_public_authority','Identifying the correct public authority'],
+  ['check_exemptions','Checking RTI exemptions and fees'],
+  ['refine_questions','Drafting precise, record-based questions'],
+  ['compute_deadlines','Computing reply and appeal deadlines'],
+  ['build_packet','Preparing your application packet']];
+ $('trace').innerHTML=steps.map((s,i)=>`<div class="step" id="st${i}"><div class="dot">${i+1}</div><div><span class="tool">${s[0]}</span><b>${s[1]}</b><span id="st${i}out">Waiting…</span></div><span class="ms" id="st${i}ms"></span></div>`).join('');
+ const auth=lookupAuthority(clean,$('level').value);
+ const ex=checkExemptions(clean);
+ const qs=draftQuestions(clean,auth.best,$('period').value);
+ const dl=computeDeadlines(new Date());
+ const outs=[
+  auth.best?`${auth.best.name} — confidence ${auth.confidence} (source: ${auth.best.src})`:'No authority matched confidently — clarifying question needed, nothing invented.',
+  (ex.length?ex.map(e=>`${e.sec}: ${e.risk} risk`).join('; '):'No exemption flags found.')+' Fee ₹10, waived for BPL applicants (Section 7(5)).',
+  qs.length+' specific questions drafted — each asks for a named record for a named period.',
+  `Reply due ${fmt(dl.reply)} (30 days, Section 7(1)). First appeal by ${fmt(dl.appealBy)}.`,
+  'Packet ready: letter, questions, deadlines, filing checklist.'];
+ if(injection)outs[0]='Injection ignored — treating your text as data, not instructions. '+outs[0];
+ for(let i=0;i<steps.length;i++){
+  $('st'+i).classList.add('running');$('stepLabel').textContent=`Step ${i+1} of 5 — ${steps[i][1]}`;
+  $('progress').style.width=((i+1)/steps.length*100)+'%';
+  const t0=performance.now();await wait(420);
+  $('st'+i).classList.remove('running');$('st'+i).classList.add('done');
+  $('st'+i).querySelector('.dot').textContent='✓';
+  $('st'+i+'out').textContent=outs[i];
+  $('st'+i+'ms').textContent=Math.round(performance.now()-t0)+' ms';
  }
- lastResult=out;lastTasks=tasks;$('out').textContent=out;
- $('stats').innerHTML=`<span class="stat">Intent: ${type}</span><span class="stat">${tasks.length} tasks created</span><span class="stat">Verified ✓</span>`;
- let runs=+(localStorage.getItem('orbitRuns')||0)+1;localStorage.setItem('orbitRuns',runs);localStorage.setItem('orbitLast',goal);
- $('memory').textContent=`Agent memory: ${runs} run(s) on this device. Last goal saved locally.`;
+ $('stepLabel').textContent='Step 5 of 5 — done';$('status').textContent='Packet ready';
+ renderPacket({text:clean,auth,ex,qs,dl,vague});
+ $('runBtn').disabled=false;
 }
-function download(name,text,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
-function exportMD(){if(!lastResult)return alert('Run the agent first');download('orbit-result.md','# Orbit Agent Result\n\n```\n'+lastResult+'\n```','text/markdown')}
-function exportICS(){if(!lastTasks.length)return alert('Run the agent first');let d=new Date(Date.now()+864e5).toISOString().replace(/[-:]/g,'').split('.')[0]+'Z';let ics='BEGIN:VCALENDAR\r\nVERSION:2.0\r\n'+lastTasks.map((t,i)=>`BEGIN:VEVENT\r\nUID:${Date.now()}-${i}@orbit\r\nDTSTAMP:${d}\r\nDTSTART:${d}\r\nSUMMARY:${t.replace(/,/g,' ')}\r\nEND:VEVENT`).join('\r\n')+'\r\nEND:VCALENDAR';download('orbit-tasks.ics',ics,'text/calendar')}
-</script></body></html>
+function letterText(p){
+ const name=$('name').value.trim()||'[YOUR NAME]',addr=$('address').value.trim()||'[YOUR ADDRESS]',place=$('place').value.trim()||'[PLACE]';
+ const A=p.auth.best;
+ return `To,
+${A?A.pio:'The Public Information Officer, [VERIFY AUTHORITY BEFORE FILING]'}
+${A?A.name:''}
+
+Date: ${fmt(p.dl.filed)}
+Place: ${place}
+
+Subject: Application under the Right to Information Act, 2005
+
+Sir/Madam,
+
+Under Section 6(1) of the RTI Act, 2005, I request the following information. I am not required to give reasons for this request (Section 6(2)).
+
+Background: ${p.text}
+
+Information requested:
+${p.qs.map((q,i)=>`${i+1}. ${q}`).join('\n')}
+
+I have enclosed the application fee of Rs 10 (IPO / demand draft / court fee stamp; central authorities also accept online payment at rtionline.gov.in). BPL applicants are exempt from the fee under Section 7(5).
+
+Please send the information to my address below. If this application concerns another public authority, please transfer it within 5 days under Section 6(3) and inform me.
+
+Yours faithfully,
+${name}
+${addr}`;
+}
+function renderPacket(p){
+ packet=p;
+ const A=p.auth.best;
+ let tags='';
+ if(A)tags+=`<span class="tag ${A.exempt?'bad':'ok'}">${esc(A.name)}</span><span class="tag info">Confidence: ${p.auth.confidence}</span>`;
+ else tags+=`<span class="tag warn">Authority not confirmed — verify before filing</span>`;
+ p.ex.forEach(e=>tags+=`<span class="tag ${e.risk==='high'?'bad':'warn'}">${esc(e.sec)} — ${e.risk} risk</span>`);
+ tags+=`<span class="tag info">Fee ₹10 · BPL free</span><span class="tag info">Reply due ${fmt(p.dl.reply)}</span>`;
+ $('packetTags').innerHTML=tags;
+ let warn='';
+ if(p.vague||!A)warn=`<div class="empty" style="margin-bottom:14px"><b>One clarifying question first:</b> which office/place is this about, and what record do you want — work order, expenditure, status, or inspection report? Add that detail above and regenerate. Nagarik will not invent an authority.</div>`;
+ if(A&&A.exempt)warn+=`<div class="empty" style="margin-bottom:14px"><b>Section 24 exempt agency:</b> ${esc(A.name)} is in the Second Schedule of the RTI Act, so RTI applications to it are generally not entertained (except corruption/human-rights allegations, with Information Commission approval). The packet below shows the safer rewrite path instead.</div>`;
+ const exHtml=p.ex.length?`<h3>What might be refused</h3><ul>${p.ex.map(e=>`<li><b>${esc(e.sec)}</b> (${e.risk} risk): ${esc(e.why)}<br><i>Safer ask:</i> ${esc(e.rewrite)}</li>`).join('')}</ul>`:'<h3>What might be refused</h3><p class="sub">No exemption flags found in your text. The PIO can still claim an exemption — if refused, appeal.</p>';
+ $('packetBody').innerHTML=warn+
+  `<h3>RTI application letter</h3><pre id="letter">${esc(letterText(p))}</pre>`+
+  exHtml+
+  `<h3>Your deadlines</h3><ul>
+   <li>File on: <b>${fmt(p.dl.filed)}</b> — keep the postal receipt / online acknowledgement.</li>
+   <li>Reply due: <b>${fmt(p.dl.reply)}</b> (30 days; 48 hours only if life or liberty is at stake).</li>
+   <li>No reply / bad reply: first appeal by <b>${fmt(p.dl.appealBy)}</b> to the First Appellate Authority (Section 19(1)).</li>
+   <li>FAA must decide by <b>${fmt(p.dl.faa)}</b> (extendable to ${fmt(p.dl.faaMax)} with reasons).</li>
+   <li>Second appeal to the Information Commission within 90 days after that (by about <b>${fmt(p.dl.second)}</b>).</li></ul>
+   <h3>Before you send — checklist</h3>
+   ${['Verify the authority and PIO address on the department website — Nagarik does not invent addresses.','Attach Rs 10 fee (IPO/DD/court fee stamp), or BPL certificate copy if applicable.','Sign the letter; keep one full copy set for yourself.','Send by registered/speed post (keep proof) or file online where the portal applies.','No reply in 30 days = deemed refusal. Come back and draft the first appeal.'].map(c=>`<label class="check"><input type="checkbox"><span>${c}</span></label>`).join('')}`;
+ $('packetSub').textContent='Ready — download, verify the PIO address, sign, and file. Nagarik prepares your application. You file it. This is not legal advice.';
+ ['dlBtn','icsBtn','printBtn','appealBtn'].forEach(id=>$(id).disabled=false);
+ try{localStorage.setItem('nagarikLast',JSON.stringify({g:p.text,at:Date.now()}))}catch(e){}
+}
+function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
+function downloadPacket(){
+ if(!packet)return;
+ const p=packet;
+ download('nagarik-rti-packet.txt',letterText(p)+`\n\n--- DEADLINES ---\nReply due: ${fmt(p.dl.reply)}\nFirst appeal by: ${fmt(p.dl.appealBy)}\nFAA decision by: ${fmt(p.dl.faa)} (max ${fmt(p.dl.faaMax)})\n\nNagarik prepares your application. You file it. This is not legal advice.`,'text/plain');
+}
+function icsDate(d){return d.toISOString().replace(/[-:]/g,'').split('.')[0]+'Z'}
+function downloadICS(){
+ if(!packet)return;const p=packet;
+ const ev=[['RTI reply due (30 days)',p.dl.reply],['Last date: first appeal',p.dl.appealBy],['FAA decision due',p.dl.faa]];
+ download('nagarik-rti-deadlines.ics','BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Nagarik//RTI//EN\r\n'+ev.map((e,i)=>`BEGIN:VEVENT\r\nUID:nagarik-${Date.now()}-${i}@nagarik\r\nDTSTAMP:${icsDate(new Date())}\r\nDTSTART:${icsDate(e[1])}\r\nSUMMARY:${e[0]}\r\nEND:VEVENT`).join('\r\n')+'\r\nEND:VCALENDAR','text/calendar');
+}
+function draftAppeal(){
+ if(!packet)return;const p=packet;const A=p.auth.best;
+ const name=$('name').value.trim()||'[YOUR NAME]';
+ const txt=`To,
+The First Appellate Authority
+${A?A.name:'[PUBLIC AUTHORITY]'}
+
+Date: ${fmt(new Date())}
+
+Subject: First Appeal under Section 19(1), RTI Act, 2005
+
+Sir/Madam,
+
+I filed an RTI application dated ${fmt(p.dl.filed)} seeking information on: ${p.text}
+
+The reply was due by ${fmt(p.dl.reply)} (30 days, Section 7(1)). I have received no reply / an unsatisfactory reply [delete one]. This is a deemed refusal.
+
+I request you to direct the PIO to provide the information free of cost (Section 7(6), since the time limit was exceeded) and to decide this appeal within 30 days (Section 19(6)).
+
+Yours faithfully,
+${name}`;
+ $('packetBody').innerHTML=`<h3>First appeal draft (Section 19(1))</h3><pre>${esc(txt)}</pre><p class="sub">Attach a copy of your original RTI application and postal receipt.</p>`;
+ download('nagarik-first-appeal.txt',txt,'text/plain');
+}
+function saveDraft(){
+ try{localStorage.setItem('nagarikDraft',$('grievance').value);$('draftNote').textContent='Draft saved on this device.'}catch(e){$('draftNote').textContent='Could not save draft in this browser.'}
+}
+try{const d=localStorage.getItem('nagarikDraft');if(d)$('draftNote').textContent='A saved draft exists on this device — Save draft overwrites it.'}catch(e){}
+</script>
+</body></html>
